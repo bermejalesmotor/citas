@@ -35,6 +35,16 @@
   .ok .big { font-size:3rem; }
   .hidden { display:none; }
   .muted { color:var(--mu); font-size:.92rem; line-height:1.5; }
+  .opcion { position:relative; display:flex; gap:12px; align-items:flex-start; margin-top:18px; padding:14px; border:1px solid #d6d3d1; border-radius:10px; cursor:pointer; font-weight:400; }
+  .opcion:has(input:checked) { border-color:var(--c); background:#fff3e6; }
+  .opcion input { position:absolute; opacity:0; width:1px; height:1px; }
+  .sw { flex:none; width:44px; height:26px; border-radius:999px; background:#d6d3d1; position:relative; transition:background .15s; margin-top:2px; }
+  .sw::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:left .15s; }
+  .opcion input:checked + .sw { background:var(--c); }
+  .opcion input:checked + .sw::after { left:21px; }
+  .opcion input:focus-visible + .sw { outline:2px solid var(--c); outline-offset:2px; }
+  .opcion b { display:block; margin-bottom:2px; }
+  .nota { font-size:.8rem; line-height:1.45; color:var(--mu); margin:8px 2px 0; }
   .pie { text-align:center; color:var(--mu); font-size:.85rem; margin-top:22px; }
 </style>
 </head>
@@ -62,6 +72,12 @@
     <select id="tipo" required><option value="">Elige una opción…</option></select>
     <label for="notas">Comentarios (opcional)</label>
     <textarea id="notas" rows="2" placeholder="Cuéntanos lo que le pasa al coche"></textarea>
+    <label class="opcion" for="presupuesto">
+      <input id="presupuesto" type="checkbox">
+      <span class="sw" aria-hidden="true"></span>
+      <span><b>Quiero recibir un presupuesto previo</b><span class="muted">Te enviamos un precio aproximado antes de la cita, sin compromiso.*</span></span>
+    </label>
+    <p class="nota">* El presupuesto previo se hace sin ver el coche, por lo que es <b>aproximado y no vinculante</b>. Puede cambiar si al revisar el vehículo en el taller aparecen otros problemas o averías.</p>
     <button id="b1" type="submit">Ver disponibilidad</button>
     <div id="e1" class="err"></div>
   </form>
@@ -80,6 +96,7 @@
     <h2>Solicitud enviada</h2>
     <p id="conf"></p>
     <p class="muted">Tu cita aún no está confirmada. Te escribiremos por WhatsApp y correo en cuanto la revisemos.</p>
+    <p class="muted hidden" id="conf-presu">Te enviaremos también un presupuesto aproximado antes de la cita (no vinculante: puede cambiar si al revisar el coche aparecen otros problemas).</p>
   </div>
   <p class="pie">Bermejales Motor</p>
 </div>
@@ -101,7 +118,7 @@ api('getTipos').then(tipos => tipos.forEach(t => $('tipo').add(new Option(t.nomb
 $('f1').onsubmit = async e => {
   e.preventDefault();
   datos = { nombre:$('nombre').value.trim(), telefono:$('telefono').value.trim(), email:$('email').value.trim(), matricula:$('matricula').value.trim().toUpperCase(),
-            modelo:$('modelo').value.trim(), tipo:$('tipo').value, notas:$('notas').value.trim() };
+            modelo:$('modelo').value.trim(), tipo:$('tipo').value, notas:[$('presupuesto').checked ? '[PIDE PRESUPUESTO PREVIO]' : '', $('notas').value.trim().replace(/\s*\n\s*/g, ' ')].filter(Boolean).join(' ') };
   $('b1').disabled = true; $('b1').textContent = 'Buscando huecos…'; $('e1').textContent = '';
   try {
     const slots = await api('getFranjasLibres', datos.tipo);
@@ -135,6 +152,7 @@ $('f2').onsubmit = async e => {
   try {
     const r = await api('reservar', { ...datos, slotId });
     $('conf').textContent = `Has pedido cita para el ${r.texto} (${datos.modelo}, ${datos.matricula}). Te guardamos el hueco mientras la revisamos.`;
+    $('conf-presu').classList.toggle('hidden', !$('presupuesto').checked);
     $('f2').classList.add('hidden'); $('f3').classList.remove('hidden');
   } catch (err) {
     $('e2').textContent = err.message || err;

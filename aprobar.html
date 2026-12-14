@@ -55,7 +55,7 @@
                                    body: JSON.stringify({ id, t, decision: b.dataset.d }) }).then(leer);
       $('botones').hidden = true;
       $('msg').textContent = r.estado === 'aprobada' ? 'Cita aprobada. Ya le ha llegado el correo. Pulsa para mandarle también el WhatsApp:' : 'Cita rechazada y hueco liberado. Ya le ha llegado el correo. Si quieres, avísale también por WhatsApp:';
-      const a = document.createElement('a'); a.className = 'btn wa'; a.href = r.whatsapp; a.target = '_blank'; a.textContent = 'Enviar WhatsApp al cliente';
+      const a = document.createElement('a'); a.className = 'btn wa'; a.href = r.whatsapp.replace(/^https:\/\/wa\.me\/(\d+)\?text=/, 'https://api.whatsapp.com/send?phone=$1&text=');  // wa.me rompe los emojis al redirigir a.target = '_blank'; a.textContent = 'Enviar WhatsApp al cliente';
       $('msg').append(a);
     } catch (e) {
       $('msg').textContent = e.message;

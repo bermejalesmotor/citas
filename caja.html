@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caja BM</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caja BM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="caja-180.png">
+<link rel="icon" type="image/png" href="caja-512.png">
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#111;color:#fff;font-family:-apple-system,system-ui,sans-serif;text-align:center}
+  .c{padding:28px;max-width:360px}
+  img{width:110px;height:110px;border-radius:24px}
+  h1{font-size:22px;margin:18px 0 6px}
+  a.b{display:block;margin:22px 0;padding:16px;border-radius:14px;background:#F26B1D;color:#fff;font-weight:700;font-size:18px;text-decoration:none}
+  p{color:#aaa;font-size:14px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="c">
+  <img src="caja-180.png" alt="">
+  <h1>Caja · Bermejales Motor</h1>
+  <a class="b" id="ir" href="https://script.google.com/macros/s/AKfycbxN2gk5aUdO7IBaFTwSn35ktVt-2-UxGf1sztvzLAYCjaq2snz6K4ZuELvtjAPdMins/exec">Abrir la caja</a>
+  <p id="ayuda">Para tenerla como app: botón <b>Compartir</b> ⬆︎ → <b>Añadir a pantalla de inicio</b>.</p>
+</div>
+<script>
+  // Abierta desde el icono de la pantalla de inicio: entra directamente
+  if (window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+    document.getElementById('ayuda').textContent = 'Abriendo…';
+    location.replace(document.getElementById('ir').href);
+  }
+</script>
+</body>
+</html>
